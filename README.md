@@ -1,87 +1,89 @@
 # Quick Audio Output Switcher
 
-Estensione per GNOME Shell 50 che aggiunge al top panel un'icona con l'output
-audio attivo e un menu per cambiare rapidamente dispositivo.
+A GNOME Shell 50 extension that adds a top-panel icon showing the current audio
+output, with a menu to switch output devices quickly.
 
-## Cosa fa
+Repository: https://github.com/molok/gnome-shell-quick-audio-output-switcher
 
-- L'icona nel pannello rappresenta il dispositivo attivo: cuffie, monitor
-  HDMI/DisplayPort, casse, Bluetooth, ecc. Per le casse viene usata un'icona
-  dedicata a forma di cassa, perché nel tema GNOME/Yaru l'icona standard
-  degli speaker è praticamente identica a quella del volume.
-- Un click apre l'elenco degli output disponibili, con una spunta su quello
-  attivo; selezionandone un altro l'audio viene spostato subito.
-- Lo scroll del mouse sopra l'icona cambia output senza aprire il menu:
-  rotella giù = output successivo, rotella su = precedente (in modo ciclico).
-- L'icona e la lista si aggiornano automaticamente anche quando l'output viene
-  cambiato dalle Impostazioni di sistema o quando si collegano/scollegano
-  cuffie e monitor.
-- In fondo al menu c'è una scorciatoia alle Impostazioni audio di GNOME.
+## Features
 
-Lo scroll sopra l'icona viene consumato dal bottone (`Clutter.EVENT_STOP`),
-quindi ha priorità su gestori di scroll a livello di pannello come
-**Top Panel Workspace Scroll** (`scroll-workspaces@gfxmonk.net`): sopra
-l'icona si cambia output, sul resto del pannello si cambiano i workspace come
-prima.
+- The panel icon reflects the active output device: headphones,
+  HDMI/DisplayPort, speakers, Bluetooth, and so on. Speakers use a dedicated
+  cabinet icon because the standard GNOME/Yaru speaker icon is practically
+  identical to the volume icon.
+- Click the icon to open the list of available outputs, with a check mark on
+  the active one. Selecting another device moves audio immediately.
+- Scroll over the icon to switch outputs without opening the menu: scroll
+  down selects the next output, scroll up the previous one, wrapping around
+  at the ends.
+- The icon and the device list update automatically when the output is
+  changed from GNOME Settings, or when headphones or monitors are
+  plugged/unplugged.
+- A shortcut to GNOME's Sound Settings is available at the bottom of the menu.
 
-GNOME Shell ha già una selezione dell'output nel menu del toggle **Suono**
-delle Quick Settings; questa estensione la rende visibile come icona dedicata
-nel pannello. La lista dei dispositivi e le icone sono le stesse usate da
-GNOME: vengono lette da **Gvc** (`Gvc.MixerUIDevice.get_gicon()`), quindi per
-le cuffie viene mostrato `audio-headphones-symbolic`, per l'HDMI
-`video-display-symbolic`, e così via.
+Scroll events over the icon are consumed by the button
+(`Clutter.EVENT_STOP`), so they take priority over panel-level scroll handlers
+such as **Top Panel Workspace Scroll** (`scroll-workspaces@gfxmonk.net`).
+Scrolling over the icon switches audio output; scrolling elsewhere on the
+panel still switches workspaces as before.
 
-## Requisiti
+GNOME Shell already provides output selection in the **Sound** quick settings
+menu. This extension exposes it as a dedicated panel icon. The device list and
+icons come from Gvc (`Gvc.MixerUIDevice.get_gicon()`), so headphones use
+`audio-headphones-symbolic`, HDMI uses `video-display-symbolic`, and so on.
+
+## Requirements
 
 - GNOME Shell 50
-- PipeWire/WirePlumber o PulseAudio (Gvc usa il protocollo PulseAudio)
+- PipeWire/WirePlumber or PulseAudio (Gvc uses the PulseAudio protocol)
 
-## Installazione
+Tested on GNOME Shell 50.1 on Wayland.
 
-Dal direttorio del progetto:
+## Installation
+
+From the project directory:
 
 ```sh
 make install
 make enable
 ```
 
-`make install` crea un symlink in
+`make install` creates a symlink in
 `~/.local/share/gnome-shell/extensions/quick-audio-output-switcher@local`;
-`make enable` aggiunge l'estensione alla lista delle estensioni abilitate.
+`make enable` adds the extension to the enabled extensions list.
 
-Su Wayland un'estensione appena installata non viene caricata nella sessione
-corrente: fai logout/login. Dopo il login verifica lo stato con:
+On Wayland a newly installed extension is not loaded into the current
+session: log out and back in. After logging in, check its state with:
 
 ```sh
 gnome-extensions info quick-audio-output-switcher@local
 ```
 
-Se compare `State: ACTIVE`, l'estensione è in esecuzione. In alternativa puoi
-abilitarla/disabilitarla dall'app **Estensioni** di GNOME.
+If it reports `State: ACTIVE`, the extension is running. You can also
+enable/disable it from the GNOME Extensions app.
 
-## Disinstallazione
+## Uninstallation
 
 ```sh
 make disable
 make uninstall
 ```
 
-## Sviluppo
+## Development
 
-Il progetto è un'estensione GNOME Shell in ESM (GNOME 45+). I file principali
-sono:
+This is a GNOME Shell ESM extension (GNOME 45+). The main files are:
 
-- `metadata.json` — descrizione e versione della shell supportata
-- `extension.js` — indicatore nel pannello, menu e integrazione con Gvc
-- `icons/audio-speakers-cabinet-symbolic.svg` — icona dedicata per le casse
-- `Makefile` — installazione tramite symlink e creazione dello zip
+- `metadata.json` — extension metadata and supported Shell version
+- `extension.js` — panel indicator, menu, scroll handling and Gvc integration
+- `icons/audio-speakers-cabinet-symbolic.svg` — dedicated speaker output icon
+- `Makefile` — symlink installation and zip packaging
 
-Per creare un archivio installabile:
+Build an installable archive with:
 
 ```sh
 make zip
 ```
 
-## Licenza
+## License
 
-GPL-2.0-or-later. Vedi `LICENSE`.
+GPL-2.0-or-later. See `LICENSE`.
