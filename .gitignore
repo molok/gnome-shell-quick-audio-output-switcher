@@ -1,0 +1,14 @@
+# Build artifacts
+*.zip
+
+# Editor and OS files
+.DS_Store
+*.swp
+*~
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Python cache
+__pycache__/
+*.pyc

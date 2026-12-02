@@ -1,0 +1,7 @@
+{
+  "uuid": "quick-audio-output-switcher@local",
+  "name": "Quick Audio Output Switcher",
+  "description": "Shows the current audio output in the top panel and lets you switch output device from a menu or by scrolling over the icon. Reuses GNOME Shell's Gvc device model and icons, with a distinct speaker icon.",
+  "version": 3,
+  "shell-version": ["50"]
+}
