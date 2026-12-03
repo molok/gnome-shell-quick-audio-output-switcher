@@ -235,9 +235,8 @@ class AudioOutputIndicator extends PanelMenu.Button {
         if (!device)
             return;
 
-        const icon = isSpeakersDevice(device)
-            ? this._speakersIcon
-            : device.get_gicon();
+        // Use the same icon as the panel, so menu and panel always agree.
+        const icon = getPanelIcon(device, this._speakersIcon);
         const item = new PopupMenu.PopupImageMenuItem(
             getDeviceLabel(device), icon);
         item.connect('activate', () => {
