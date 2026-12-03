@@ -146,10 +146,12 @@ class AudioOutputIndicator extends PanelMenu.Button {
         this._disconnectDefaultSink();
 
         this._defaultSink = this._control.get_default_sink();
-        if (!this._defaultSink) {
-            this._setActiveDevice(null);
+
+        // While an output change is in flight Gvc briefly reports a null
+        // default sink, then the real one. Keep the current icon in that
+        // window instead of falling back to the generic icon.
+        if (!this._defaultSink)
             return;
-        }
 
         // A port change (for example plugging in headphones) can change
         // which Gvc UI device is active without changing the sink.
@@ -164,7 +166,12 @@ class AudioOutputIndicator extends PanelMenu.Button {
             return;
 
         const device = this._control.lookup_device_from_stream(this._defaultSink);
-        this._setActiveDevice(device ? device.get_id() : null);
+
+        // The stream-to-device mapping can lag behind the signals during a
+        // switch; an unresolved lookup is not proof that nothing is active,
+        // so keep showing the current device until it resolves.
+        if (device)
+            this._setActiveDevice(device.get_id());
     }
 
     _onScroll(event) {
@@ -296,7 +303,13 @@ class AudioOutputIndicator extends PanelMenu.Button {
             ? this._control.lookup_output_id(this._activeId)
             : null;
 
-        this._icon.gicon = getPanelIcon(device, this._speakersIcon);
+        // Reassigning an equivalent gicon would make St discard the current
+        // texture and start a new asynchronous load, so only set it when the
+        // icon actually changes.
+        const icon = getPanelIcon(device, this._speakersIcon);
+        if (!this._icon.gicon?.equal(icon))
+            this._icon.gicon = icon;
+
         this.accessible_name = device
             ? `Audio output: ${getDeviceLabel(device)}`
             : 'Audio output';
